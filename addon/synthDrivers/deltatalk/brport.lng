@@ -17,6 +17,7 @@
 -te	P	ti	0	0	O	0
 -á	P	'a	0	0	O	0
 a	TR	a	0	0		0
+a.m.	-	dam@ñ'@	0	0		0
 abadia	-	abad'ia	0	0		0
 abafar	V	abaf'a%	0	0		
 abaixar	V	abayx'a%	0	0		
@@ -9217,6 +9218,8 @@ wilian	-	u'iliä	0	0		0
 william	-	u'iliä	0	0		0
 willian	-	u'iliä	0	0		0
 willis	-	u'iliS	0	0		0
+winchester	-	uïx'éSte%	0	0		0
+winchesters	-	uïx'éSte%yS	0	0		
 window	-	u'ïdow	0	0		0
 windows	-	u'ïdowS	0	0		0
 word	-	u'o%di	0	0		0

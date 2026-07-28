@@ -18,13 +18,6 @@ from .virtualVision import VirtualVisionSettingsDialog
 
 addonHandler.initTranslation()
 
-# DeltaTalk configuration options
-confspec = {
-	"useNVWave": "boolean(default=False)",
-}
-
-config.conf.spec["deltaTalk"] = confspec
-
 class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 	def __init__(self):
 		super().__init__()
@@ -42,28 +35,8 @@ class DeltaTalkSettingsPanel(gui.settingsDialogs.SettingsPanel):
 	def makeSettings(self, settingsSizer):
 		sHelper = gui.guiHelper.BoxSizerHelper(self, sizer=settingsSizer)
 
-		self.useNVWaveCheckbox = sHelper.addItem(wx.CheckBox(self, label=_("&Use NVWave for audio playback")))
-		self.useNVWaveCheckbox.SetValue(config.conf["deltaTalk"]["useNVWave"])
-		self.useNVWaveCheckbox.Bind(wx.EVT_CHECKBOX, self.onUseNVWaveCheckbox)
-
 		self.virtualVisionButton = sHelper.addItem(wx.Button(self, label=_("&Virtual Vision Mode...")))
 		self.virtualVisionButton.Bind(wx.EVT_BUTTON, self.onVirtualVisionSettings)
-
-	def onUseNVWaveCheckbox(self, event):
-		if event.IsChecked():
-			result = gui.messageBox(
-				_("The NVWave audio playback is an experimental feature and may cause problems.\n\n"
-				  "You should only use it for testing purposes and if you know exactly what you are doing.\n\n"
-				  "Are you shure you want to enable it?"),
-				_("Confirmation"),
-				wx.YES_NO | wx.ICON_QUESTION,
-				self
-			)
-			if result == wx.NO:
-				self.useNVWaveCheckbox.SetValue(False)
-				log.debug(_("NVWave activation cancelled by user"))
-			else:
-				log.debug(_("NVWave has been activated"))
 
 	def onVirtualVisionSettings(self, event):
 		try:
@@ -75,16 +48,5 @@ class DeltaTalkSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			pass
 
 	def onSave(self):
-		old_use_nvwave = config.conf["deltaTalk"]["useNVWave"]
-		new_use_nvwave = self.useNVWaveCheckbox.GetValue()
+		pass
 
-		config.conf["deltaTalk"]["useNVWave"] = new_use_nvwave
-
-		# Display restart message only if useNVWave has changed
-		if old_use_nvwave != new_use_nvwave:
-			gui.messageBox(
-				_("Changing the NVWave configuration requires DeltaTalk to be reloaded to take effect."),
-				_("Warning"),
-				wx.OK | wx.ICON_INFORMATION,
-				gui.mainFrame
-			)

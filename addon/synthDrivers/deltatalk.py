@@ -9,7 +9,6 @@ import os
 import ctypes
 import queue
 import threading
-import time
 import config
 import nvwave
 import wx
@@ -20,7 +19,6 @@ from logHandler import log
 from speech.commands import IndexCommand, PitchCommand, RateCommand, VolumeCommand, CharacterModeCommand
 import addonHandler
 from globalPlugins import deltaTalkSettings
-
 addonHandler.initTranslation()
 
 # DeltaTalk error dictionary
@@ -63,6 +61,16 @@ TTS_GENPCM_16BITS = 0
 TTS_GENPCM_8BITS = 1
 TTS_GENPCM_ULAW = 2
 TTS_GENPCM_ALAW = 3
+TTS_PCM_FINISHED = -17
+
+# DeltaTalk Option Constants
+OPT_CASE_SENSITIVE = 1
+OPT_DETECT_PAUSE = 2
+OPT_GRAMMAR_ANALYSIS = 3
+OPT_MEM_BUFFER = 4
+OPT_PRONUNC_QUOTATION = 5
+OPT_TAG_STYLE = 6
+OPT_PREPROCESS_EMAIL = 11
 
 # Available voices
 VOICES = {
@@ -80,13 +88,17 @@ VOICE_MAP = {
 # Multiplier adjusted to convert values correctly
 DT_MULTIPLIER = 20 / 100  # 100 (NVDA) → 20 (DeltaTalk), mínimo 1
 
-# DeltaTalk configuration options
-confspec = {
-	"useNVWave": "boolean(default=False)",
-	"autoEnableSymbolDict": "boolean(default=True)"
+# Mapping of accented uppercase characters to lowercase
+ACCENT_CHARS = {
+	'É': 'É Agudo!', 'é': 'é Agudo!', 'Ó': 'Ó Agudo!', 'ó': 'ó Agudo!',
 }
 
-config.conf.spec["deltaTalk"] = confspec
+def normalize_for_spelling(text):
+	"""Normalize text for spelling: accented uppercase → lowercase."""
+	return ''.join(ACCENT_CHARS.get(c, c) for c in text)
+
+# DeltaTalk configuration options
+"""We can implement the DLL's internal options here."""
 
 def convert_nvda_to_dt(value):
 	"""Converts a value from the NVDA scale (0-100) to the DeltaTalk scale (1-20)."""
@@ -140,12 +152,12 @@ class SynthDriver(SynthDriverBase):
 		self._lastIndex = 0
 		self.instancia = None
 		self._nvwave_player = None
-		self._use_nvwave = config.conf["deltaTalk"]["useNVWave"]  # Activate it in DeltaTalk Settings to test audio playback via nvwave
 		self._audio_thread = None
-		self._audio_queue = queue.Queue(maxsize=50)  # Reduced to avoid overloading
+		self._audio_queue = queue.Queue()
 		self._audio_thread_running = False
 		self._audio_lock = threading.Lock()
 		self._is_speaking = False  # Status to track if the DLL is busy
+		self._dll_lock = threading.Lock()  # Lock for DLL calls
 
 		# Add-on path
 		addon_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "deltatalk")
@@ -172,8 +184,8 @@ class SynthDriver(SynthDriverBase):
 		except Exception as e:
 			log.error(_("Error managing symbol dictionary: {error}").format(error=e))
 
-				# Configure nvwave after TTS initialization if enabled in the settings
-		if self.instancia and self._use_nvwave:
+		# Configure nvwave after TTS initialization
+		if self.instancia:
 			self._setup_nvwave()
 			self._start_audio_thread()
 
@@ -185,7 +197,8 @@ class SynthDriver(SynthDriverBase):
 			log.debug(_("Starting TTS initialization"))
 			self.instancia = self.dt.TTSENG_Init(False, None, DSP_MODES["MULTIMEDIA"])
 			if self.instancia <= 0:
-				log.error(_("Error initializing TTS: {error}").format(error=ERROR_CODES.get(self.instancia, {"friendly": _("Unknown error")})["friendly"]))
+				log.error(_("Error initializing TTS: {error}, error code: {code} ({message})").format(
+					error=ERROR_CODES.get(self.instancia, {"friendly": _("Unknown error")})["friendly"], code=self.instancia, message=ERROR_CODES.get(self.instancia, {"literal": _("Unknown error")})["literal"]))
 				self.instancia = None
 				return False
 			log.debug(_("DeltaTalk initialized. Instance: {instance}").format(instance=self.instancia))
@@ -231,11 +244,10 @@ class SynthDriver(SynthDriverBase):
 		except Exception as e:
 			log.error(_("Error configuring nvwave: {error}").format(error=e))
 			self._nvwave_player = None
-			self._use_nvwave = False
 
 	def _start_audio_thread(self):
 		"""Starts the audio processing thread."""
-		if self._use_nvwave and self._nvwave_player:
+		if self._nvwave_player:
 			self._audio_thread_running = True
 			self._audio_thread = threading.Thread(target=self._audio_worker, daemon=True)
 			self._audio_thread.start()
@@ -248,50 +260,47 @@ class SynthDriver(SynthDriverBase):
 				item = self._audio_queue.get(timeout=1.0)
 				if item is None:
 					break
-				text, index = item
+				text, index, last, pitch = item
 				log.debug(_("Processing text in audio worker: {text}, index: {index}").format(text=text, index=index))
-				# Split long texts into smaller pieces
-				if len(text) > 100:
-					chunks = [text[i:i+100] for i in range(0, len(text), 100)]
-					for chunk in chunks:
-						self._generate_and_play_audio(chunk, index)
-						index = None  # Index only for the first chunk
-				else:
-					self._generate_and_play_audio(text, index)
+				self._generate_and_play_audio(text, index, last, pitch)
 				self._audio_queue.task_done()
 			except queue.Empty:
 				continue
 			except Exception as e:
 				log.error(_("Error in audio worker: {error}").format(error=e))
 
-	def _generate_and_play_audio(self, text, index=None):
+	def _generate_and_play_audio(self, text, index=None, last=False, pitch=None):
 		"""Generates audio using TTSENG_GenAudioBuffer in multi-block mode and plays via nvwave."""
-		if not self.instancia or not self._nvwave_player:
-			log.warning(_("Falling back to direct playback due to missing instance or nvwave player"))
-			return self._speak_or_append_direct(text)
-		
-		with self._audio_lock:
-			if self._is_speaking:
-				log.debug(_("Waiting for previous synthesis to complete"))
-				timeout = time.time() + 2.0
-				while self._is_speaking and time.time() < timeout:
-					time.sleep(0.01)
-				if self._is_speaking:
-					log.warning(_("Synthesis timeout, falling back to direct playback"))
-					return self._speak_or_append_direct(text)
-			
-			self._is_speaking = True
-		
+		self._is_speaking = True
+		if pitch is not None:
+			new_pitch = pitch
+		else:
+			new_pitch = self._pitch
+		dt_rate = convert_nvda_to_dt(self._rate)
+		dt_volume = convert_nvda_to_dt(self._volume)
+		dt_pitch = convert_nvda_to_dt(new_pitch)
+		with self._dll_lock:
+			self.dt.TTSENG_SetMode(self.instancia, dt_rate, dt_volume, dt_pitch)
+
+		def done():
+			if index:
+				for i in index:
+					synthIndexReached.notify(synth=self, index=i)
+			if last:
+				synthDoneSpeaking.notify(synth=self)
+
+		if not text and last:
+			done()
+			return
+
 		try:
-			log.debug(_("Attempting to generate audio for text: {text}, index: {index}").format(text=text, index=index))
 			buffer_size = 16384
+			audio_buffer = ctypes.create_string_buffer(buffer_size)
 			encoded_text = text.encode("ansi", errors="replace")
 			log.debug(_("Starting multi-block audio generation, text length: {length}").format(length=len(encoded_text)))
-			
+
 			# Start generation with NEW_MULTI_BLOCK
-			audio_buffer = (ctypes.c_byte * buffer_size)()
 			bytes_written = ctypes.c_int(0)
-			log.debug(_("Calling TTSENG_GenAudioBuffer with NEW_MULTI_BLOCK, buffer size: {size}").format(size=buffer_size))
 			result = self.dt.TTSENG_GenAudioBuffer(
 				self.instancia,
 				c_char_p(encoded_text),
@@ -301,27 +310,21 @@ class SynthDriver(SynthDriverBase):
 				buffer_size,
 				ctypes.byref(bytes_written)
 			)
-			log.debug(_("TTSENG_GenAudioBuffer (NEW_MULTI_BLOCK) returned: {result}, bytes written: {bytes}").format(
-				result=result, bytes=bytes_written.value))
-			
 			if result != 0:
-				log.error(_("Error starting multi-block audio: {error} ({code})").format(
-					error=ERROR_CODES.get(result, {"friendly": _("Unknown error")})["friendly"], code=result))
-				self._is_speaking = False
-				return self._speak_or_append_direct(text)
-			
+				log.error(_("Error starting multi-block audio: {error}, error code: {code} ({message})").format(
+					error=ERROR_CODES.get(result, {"friendly": _("Unknown error")})["friendly"], code=result, message=ERROR_CODES.get(result, {"literal": _("Unknown error")})["literal"]))
+				return
+
 			# Process initial blocks
 			if bytes_written.value > 0:
-# Convert c_byte to bytes handling negative values
-				audio_data = bytes((b & 0xFF) for b in audio_buffer[:bytes_written.value])
-				log.debug(_("Feeding initial audio data to nvwave: {bytes} bytes").format(bytes=len(audio_data)))
-				self._nvwave_player.feed(audio_data, onDone=lambda: self._on_audio_done(index))
-			
+				audio_data = bytes(audio_buffer[:bytes_written.value])
+				if not self._is_speaking:
+					return
+				self._nvwave_player.feed(audio_data)
+
 			# Continue with NEXT_BLOCK until complete
 			while True:
-				audio_buffer = (ctypes.c_byte * buffer_size)()
-				bytes_written = ctypes.c_int(0)
-				log.debug(_("Calling TTSENG_GenAudioBuffer with NEXT_BLOCK, buffer size: {size}").format(size=buffer_size))
+				bytes_written.value = 0
 				result = self.dt.TTSENG_GenAudioBuffer(
 					self.instancia,
 					None,
@@ -331,93 +334,29 @@ class SynthDriver(SynthDriverBase):
 					buffer_size,
 					ctypes.byref(bytes_written)
 				)
-				log.debug(_("TTSENG_GenAudioBuffer (NEXT_BLOCK) returned: {result}, bytes written: {bytes}").format(
-					result=result, bytes=bytes_written.value))
-				
-				if result == -17:  # TTS_PCM_FINISHED
-					log.debug(_("PCM audio processing completed"))
-					break
-				elif result != 0:
-					log.error(_("Error processing multi-block audio: {error} ({code})").format(
-						error=ERROR_CODES.get(result, {"friendly": _("Unknown error")})["friendly"], code=result))
+				if result != 0 and result != TTS_PCM_FINISHED:
+					log.error(_("Error processing multi-block audio: {error}, error code: {code} ({message})").format(
+						error=ERROR_CODES.get(result, {"friendly": _("Unknown error")})["friendly"], code=result, message=ERROR_CODES.get(result, {"literal": _("Unknown error")})["literal"]))
 					self._is_speaking = False
-					return self._speak_or_append_direct(text)
-				
+					return
+
 				if bytes_written.value > 0:
-					audio_data = bytes((b & 0xFF) for b in audio_buffer[:bytes_written.value])
-					log.debug(_("Feeding audio data to nvwave: {bytes} bytes").format(bytes=len(audio_data)))
-					self._nvwave_player.feed(audio_data, onDone=lambda: self._on_audio_done(None))
-				
-				# Adjustable delay
-				time.sleep(0.05)
-			
-			log.debug(_("Audio successfully fed to nvwave for text: {text}").format(text=text))
-		
+					audio_data = bytes(audio_buffer[:bytes_written.value])
+					if not self._is_speaking:
+						return
+					self._nvwave_player.feed(audio_data, onDone=done)
+				else:
+					done()
+				if result == TTS_PCM_FINISHED:
+					self._nvwave_player.idle()
+					synthDoneSpeaking.notify(synth=self)
+					break
 		except Exception as e:
 			log.error(_("Exception in audio generation: {error}").format(error=e))
 			self._is_speaking = False
-			self._speak_or_append_direct(text)
-		
+
 		finally:
 			self._is_speaking = False
-
-	def _on_audio_done(self, index):
-		"""Callback called when the audio finishes playing."""
-		if index is not None:
-			synthIndexReached.notify(synth=self, index=index)
-		synthDoneSpeaking.notify(synth=self)
-
-	def _speak_or_append_direct(self, text):
-		"""Direct playback as fallback."""
-		if not text:
-			return
-		with self._audio_lock:
-			if self._is_speaking:
-				log.debug(_("Waiting for previous direct playback to complete"))
-				timeout = time.time() + 2.0
-				while self._is_speaking and time.time() < timeout:
-					time.sleep(0.01)
-				if self._is_speaking:
-					log.warning(_("Direct playback timeout, skipping"))
-					return
-			
-			self._is_speaking = True
-		
-		try:
-			log.debug(_("Using direct playback for text: {text}").format(text=text))
-			encoded_text = text.encode("ansi", errors="replace")
-			play_result = self.dt.TTSENG_PlayText(self.instancia, c_char_p(encoded_text), True)
-			if play_result == -2:  # TTS_BUSY
-				append_result = self.dt.TTSENG_AppendText(self.instancia, c_char_p(encoded_text))
-				if append_result != 0:
-					log.error(_("Error when attaching text: {error}").format(
-						error=ERROR_CODES.get(append_result, {"friendly": _("Unknown error")})["friendly"]))
-				else:
-					log.debug(_("Attached text: {text}").format(text=text))
-			elif play_result != 0:
-				log.error(_("Error when speaking text: {error}").format(
-					error=ERROR_CODES.get(play_result, {"friendly": _("Unknown error")})["friendly"]))
-			else:
-				log.debug(_("Spoken text: {text}").format(text=text))
-		except Exception as e:
-			log.error(_("Error when processing text: {error}").format(error=e))
-		finally:
-			self._is_speaking = False
-
-	def _speak_or_append(self, text, index=None):
-		"""Main synthesis method - chooses between nvwave or direct playback."""
-		if not text:
-			return
-		if self._use_nvwave and self._nvwave_player and self._audio_thread_running:
-			try:
-				self._audio_queue.put((text, index))
-				log.debug(_("Text queued for nvwave: {text}, index: {index}").format(text=text, index=index))
-			except queue.Full:
-				log.warning(_("Audio queue full, using direct playback"))
-				self._speak_or_append_direct(text)
-		else:
-			log.debug(_("Using direct playback due to nvwave not available"))
-			self._speak_or_append_direct(text)
 
 	def speak(self, speechSequence):
 		if not self.instancia:
@@ -425,7 +364,10 @@ class SynthDriver(SynthDriverBase):
 			return
 
 		base_pitch = self._pitch
+		pitch = base_pitch
 		char_mode = False
+		text_list = []
+		indexes = []
 		for item in speechSequence:
 			if isinstance(item, CharacterModeCommand):
 				char_mode = item.state
@@ -435,48 +377,46 @@ class SynthDriver(SynthDriverBase):
 					continue
 				if char_mode:
 					for char in text:
-						self._speak_or_append(char)
+						normalized = normalize_for_spelling(char)
+						text_list.append(normalized)
 				else:
-					self._speak_or_append(text)
-				if self._pitch != base_pitch:
-					self._set_pitch(base_pitch)
+					text_list.append(text)
 			elif isinstance(item, IndexCommand):
-				synthIndexReached.notify(synth=self, index=item.index)
-			elif isinstance(item, (PitchCommand, RateCommand, VolumeCommand)):
-				self._apply_command(item)
+				indexes.append(item.index)
+			elif isinstance(item, PitchCommand):
+				if item.newValue == base_pitch:
+					self._speak(" ".join(text_list), pitch=pitch)
+					text_list = []
+				pitch = item.newValue
+		# Speak the rest of the text
+		text = " ".join(text_list)
+		self._speak(text, last=True, index=indexes)
 
-		synthDoneSpeaking.notify(synth=self)
+	def _speak(self, text, index=None, last=False, pitch=None):
+		self._audio_queue.put((text, index, last, pitch))
 
 	def _apply_settings(self):
 		if self.instancia:
 			dt_rate = convert_nvda_to_dt(self._rate)
 			dt_volume = convert_nvda_to_dt(self._volume)
 			dt_pitch = convert_nvda_to_dt(self._pitch)
-			result = self.dt.TTSENG_SetMode(self.instancia, dt_rate, dt_volume, dt_pitch)
+			with self._dll_lock:
+				result = self.dt.TTSENG_SetMode(self.instancia, dt_rate, dt_volume, dt_pitch)
 			if result != 0:
-				log.error(_("Error when applying settings: {error} ({code})").format(
-					error=ERROR_CODES.get(result, {"friendly": _("Unknown error")})["friendly"], code=result))
+				log.error(_("Error when applying settings: {error}, error code: {code} ({message})").format(
+					error=ERROR_CODES.get(result, {"friendly": _("Unknown error")})["friendly"], code=result, message=ERROR_CODES.get(result, {"literal": _("Unknown error")})["literal"]))
 			else:
 				log.debug(_("Settings applied: rate={rate}, volume={volume}, pitch={pitch}").format(
 					rate=dt_rate, volume=dt_volume, pitch=dt_pitch))
 			if self._voice in VOICE_MAP:
 				voice_id = VOICE_MAP[self._voice]
-				voice_result = self.dt.TTSENG_SetVoice(self.instancia, voice_id, 10)
+				with self._dll_lock:
+					voice_result = self.dt.TTSENG_SetVoice(self.instancia, voice_id, 10)
 				if voice_result != 0:
-					log.error(_("Error when applying voice: {error} ({code})").format(
-						error=ERROR_CODES.get(voice_result, {"friendly": _("Unknown error")})["friendly"], code=voice_result))
+					log.error(_("Error when applying voice: {error}, error code: {code} ({message})").format(
+						error=ERROR_CODES.get(voice_result, {"friendly": _("Unknown error")})["friendly"], code=voice_result, message=ERROR_CODES.get(voice_result, {"literal": _("Unknown error")})["literal"]))
 				else:
 					log.debug(_("Applied voice: {voice} (ID: {id})").format(voice=self._voice, id=voice_id))
-
-	def _apply_command(self, command):
-		if isinstance(command, PitchCommand):
-			current_pitch = self._pitch
-			new_pitch = max(0, min(100, current_pitch + command.offset))
-			self._set_pitch(new_pitch)
-		elif isinstance(command, RateCommand):
-			self._set_rate(command.value)
-		elif isinstance(command, VolumeCommand):
-			self._set_volume(command.value)
 
 	def _get_rate(self):
 		return self._rate
@@ -487,7 +427,8 @@ class SynthDriver(SynthDriverBase):
 			dt_rate = convert_nvda_to_dt(value)
 			dt_volume = convert_nvda_to_dt(self._volume)
 			dt_pitch = convert_nvda_to_dt(self._pitch)
-			self.dt.TTSENG_SetMode(self.instancia, dt_rate, dt_volume, dt_pitch)
+			with self._dll_lock:
+				self.dt.TTSENG_SetMode(self.instancia, dt_rate, dt_volume, dt_pitch)
 			log.debug(_("Speed set to {rate} (converted from {original})").format(rate=dt_rate, original=value))
 
 	def _get_pitch(self):
@@ -499,7 +440,8 @@ class SynthDriver(SynthDriverBase):
 			dt_rate = convert_nvda_to_dt(self._rate)
 			dt_volume = convert_nvda_to_dt(self._volume)
 			dt_pitch = convert_nvda_to_dt(value)
-			self.dt.TTSENG_SetMode(self.instancia, dt_rate, dt_volume, dt_pitch)
+			with self._dll_lock:
+				self.dt.TTSENG_SetMode(self.instancia, dt_rate, dt_volume, dt_pitch)
 			log.debug(_("Pitch set to {pitch} (converted from {original})").format(pitch=dt_pitch, original=value))
 
 	def _get_volume(self):
@@ -511,7 +453,8 @@ class SynthDriver(SynthDriverBase):
 			dt_rate = convert_nvda_to_dt(self._rate)
 			dt_volume = convert_nvda_to_dt(value)
 			dt_pitch = convert_nvda_to_dt(self._pitch)
-			self.dt.TTSENG_SetMode(self.instancia, dt_rate, dt_volume, dt_pitch)
+			with self._dll_lock:
+				self.dt.TTSENG_SetMode(self.instancia, dt_rate, dt_volume, dt_pitch)
 			log.debug(_("Volume set to {volume} (converted from {original})").format(volume=dt_volume, original=value))
 
 	@property
@@ -524,10 +467,11 @@ class SynthDriver(SynthDriverBase):
 			self._voice = value
 			if self.instancia:
 				voice_id = VOICE_MAP[value]
-				result = self.dt.TTSENG_SetVoice(self.instancia, voice_id, 10)
+				with self._dll_lock:
+					result = self.dt.TTSENG_SetVoice(self.instancia, voice_id, 10)
 				if result != 0:
-					log.error(_("Error configuring voice: {error} ({code})").format(
-						error=ERROR_CODES.get(result, {"friendly": _("Unknown error")})["friendly"], code=result))
+					log.error(_("Error configuring voice: {error}, error code: {code} ({message})").format(
+						error=ERROR_CODES.get(result, {"friendly": _("Unknown error")})["friendly"], code=result, message=ERROR_CODES.get(result, {"literal": _("Unknown error")})["literal"]))
 				else:
 					log.debug(_("Voice changed to {voice}").format(voice=VOICES[value]))
 					self._reconfigure_nvwave_if_needed()
@@ -538,7 +482,7 @@ class SynthDriver(SynthDriverBase):
 
 	def _reconfigure_nvwave_if_needed(self):
 		"""Reconfigures nvwave if settings change (e.g., voice change)."""
-		if self._use_nvwave and self._nvwave_player:
+		if self._nvwave_player:
 			current_rate = self._get_voice_sample_rate()
 			if hasattr(self._nvwave_player, 'samplesPerSec') and self._nvwave_player.samplesPerSec != current_rate:
 				log.debug(_("Reconfiguring nvwave for new sample rate: {rate}Hz").format(rate=current_rate))
@@ -552,10 +496,12 @@ class SynthDriver(SynthDriverBase):
 		"""Pauses/resumes playback in both modes."""
 		if self.instancia:
 			if switch:
-				self.dt.TTSENG_PauseText(self.instancia)
+				with self._dll_lock:
+					self.dt.TTSENG_PauseText(self.instancia)
 				log.debug(_("Text paused"))
 			else:
-				self.dt.TTSENG_ResumeText(self.instancia)
+				with self._dll_lock:
+					self.dt.TTSENG_ResumeText(self.instancia)
 				log.debug(_("Text resumed"))
 		if self._nvwave_player:
 			try:
@@ -567,52 +513,55 @@ class SynthDriver(SynthDriverBase):
 	def cancel(self):
 		"""Cancels playback in both modes."""
 		if self.instancia:
-			self.dt.TTSENG_StopText(self.instancia)
+			with self._dll_lock:
+				self.dt.TTSENG_StopText(self.instancia)
 			log.debug(_("Text stopped"))
+		with self._audio_lock:
+			self._is_speaking = False
+			while True:
+				try:
+					self._audio_queue.get_nowait()
+					self._audio_queue.task_done()
+				except queue.Empty:
+					break
 		if self._nvwave_player:
 			try:
 				self._nvwave_player.stop()
 				log.debug(_("nvwave stopped"))
 			except Exception as e:
 				log.debug(_("Error stopping nvwave: {error}").format(error=e))
-		with self._audio_lock:
-			self._is_speaking = False
-			while not self._audio_queue.empty():
-				try:
-					self._audio_queue.get_nowait()
-					self._audio_queue.task_done()
-				except queue.Empty:
-					break
 
-def terminate(self):
-	"""Cleans up all resources including nvwave and audio thread."""
-	self._audio_thread_running = False
-	try:
-		self._audio_queue.put(None, timeout=0.5)
-	except queue.Full:
-		pass
-	if self._audio_thread and self._audio_thread.is_alive():
-		self._audio_thread.join(timeout=2.0)
-		if self._audio_thread.is_alive():
-			log.warning(_("Audio thread did not terminate gracefully"))
-	if self._nvwave_player:
+	def terminate(self):
+		"""Cleans up all resources including nvwave and audio thread."""
+		self._audio_thread_running = False
 		try:
-			self._nvwave_player.close()
-			self._nvwave_player = None
-			log.debug(_("nvwave player closed"))
-		except Exception as e:
-			log.error(_("Error closing nvwave player: {error}").format(error=e))
-	if self.instancia:
-		try:
-			self.dt.TTSENG_StopText(self.instancia)
-			result = self.dt.TTSENG_Close(self.instancia)
-			if result != 0:
-				log.error(_("Error when closing: {error} ({code})").format(
-					error=ERROR_CODES.get(result, {"friendly": _("Unknown error")})["friendly"], code=result))
-			else:
-				log.debug(_("DeltaTalk synthesizer successfully closed"))
-		except Exception as e:
-			log.error(_("Error closing the synthesizer: {error}").format(error=e))
-		finally:
-			self.instancia = None
-			self.dt = None
+			self._audio_queue.put(None, timeout=0.5)
+		except queue.Full:
+			pass
+		if self._audio_thread and self._audio_thread.is_alive():
+			self._audio_thread.join(timeout=2.0)
+			if self._audio_thread.is_alive():
+				log.warning(_("Audio thread did not terminate gracefully"))
+		if self._nvwave_player:
+			try:
+				self._nvwave_player.close()
+				self._nvwave_player = None
+				log.debug(_("nvwave player closed"))
+			except Exception as e:
+				log.error(_("Error closing nvwave player: {error}").format(error=e))
+		if self.instancia:
+			try:
+				with self._dll_lock:
+					self.dt.TTSENG_StopText(self.instancia)
+					result = self.dt.TTSENG_Close(self.instancia)
+				if result != 0:
+					log.error(_("Error when closing: {error}, error code: {code} ({message})").format(
+						error=ERROR_CODES.get(result, {"friendly": _("Unknown error")})["friendly"], code=result, message=ERROR_CODES.get(result, {"literal": _("Unknown error")})["literal"]))
+				else:
+					log.debug(_("DeltaTalk synthesizer successfully closed"))
+				del self.dt
+			except Exception as e:
+				log.error(_("Error closing the synthesizer: {error}").format(error=e))
+			finally:
+				self.instancia = None
+				self.dt = None

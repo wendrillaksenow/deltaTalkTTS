@@ -28,9 +28,7 @@ Você também pode acessar rapidamente a caixa de diálogo "Selecionar sintetiza
 
 A partir da versão 0.4, não é mais necessário copiar os arquivos de dados do DeltaTalk para a pasta do programa NVDA. Eles serão carregados da pasta do próprio complemento.
 
-Embora não possamos garantir, alguns dos problemas relatados por certos usuários supostamente foram resolvidos com esta solução. No entanto, alguns problemas mais específicos podem persistir.
-
-Por ser um componente antigo (com quase 30 anos de idade), o sintetizador pode ser instável ou ter problemas que dificultam ou até impossibilitam seu funcionamento em computadores mais modernos. Descobrimos isso recentemente e tudo o que podemos fazer é pedir aos usuários que tenham paciência e evitem usá-lo com a velocidade máxima, o que pode aliviar esses problemas um pouco.
+Com as melhorias introduzidas nas versões mais recentes, a estabilidade do sintetizador foi significativamente reforçada. No entanto, como se trata de um componente antigo (com quase 30 anos de idade), ainda podem ocorrer problemas em alguns sistemas mais recentes.
 
 ### Dicionários de Pronúncia e Símbolos
 
@@ -46,11 +44,11 @@ Além disso, o DeltaTalk inclui um dicionário de pronúncia interno, que conté
 
 ### Dispositivos de áudio secundários e modo de áudio prioritário
 
-A partir da versão 0.3, o complemento inclui suporte inicial ao modo de áudio prioritário (Shift+NVDA+D) e dispositivos de áudio secundários.
+A partir da versão 0.3, o complemento inclui suporte inicial para os dispositivos de áudio secundários.
 
-Tenha em mente que esta funcionalidade ainda está em fase experimental e pode apresentar problemas, portanto, está desativada por padrão.
+Com as melhorias introduzidas na versão 0.4.2, essa funcionalidade foi totalmente reformulada e já não é experimental; agora é o método padrão para reprodução de áudio, substituindo o método anterior que utilizava os recursos fornecidos pela própria DLL do DeltaTalk, o qual foi completamente removido. Isso resultou em maior estabilidade do sintetizador e também permite a utilização de dispositivos de áudio secundários, que agora são totalmente suportados.
 
-Consulte a seção "Histórico de alterações" abaixo para saber como você pode ativar esse recurso e obter mais informações.
+O modo de áudio prioritário(NVDA+Shift+D) também é totalmente suportado.
 
 ### Modo Virtual Vision
 
@@ -62,36 +60,35 @@ Veja mais sobre esse recurso na seção "Modo Virtual Vision" abaixo.
 
 O DeltaTalk agora inclui uma categoria no diálogo de configurações do NVDA que permite ajustar algumas das opções de operação do complemento.
 
-Inicialmente, apenas uma opção para ativar ou desativar o uso experimental do modo NVWave para reprodução de áudio e um botão para ajustar as opções do novo "Modo Virtual Vision" estão disponíveis. No futuro, serão adicionadas mais algumas opções que permitirão ajustar o modo de leitura e o funcionamento do próprio sintetizador.
+Inicialmente, apenas um botão para ajustar as opções do novo "Modo Virtual Vision" está disponível. No futuro, serão adicionadas mais algumas opções que permitirão ajustar o modo de leitura e o funcionamento do próprio sintetizador.
 
-### Problemas conhecidos
+### Agradecimentos especiais
 
-- O sintetizador é limitado a 3 instâncias por vez. Esta limitação é imposta pela DLL do DeltaTalk e, por enquanto, não pode ser contornada.
+Este projeto foi possível graças à grande generosidade do Sr. Denis Renato da Costa e ao apoio da MicroPower Software, a quem dirigimos nossa mais sincera gratidão. Foi graças à disponibilidade do SDK do DeltaTalk e das suas APIs de desenvolvimento que este projeto se tornou uma realidade.
 
-    - Se você usar o NVDA com perfis de configuração com vozes diferentes, após a terceira alteração, o sintetizador bloqueará e não será carregado até que o NVDA seja reiniciado.
-    - Da mesma forma, se você mudar manualmente para outro sintetizador e depois voltar para o DeltaTalk, este bloqueará após a terceira mudança até que o NVDA seja reiniciado.
+Gostaríamos também de dirigir um agradecimento muito especial a Tyler Spivey, cuja profunda reformulação do controlador do sintetizador permitiu resolver vários problemas de longa data relacionados à reprodução de áudio, à gestão de recursos, à leitura contínua e à estabilidade geral do DeltaTalk.
 
-- Durante a leitura contínua, o cursor do sistema não segue o sintetizador. Em vez disso, vai direto para o final do texto.
-- Em alguns casos, o sintetizador pode travar completamente e permanecer sem voz até que o NVDA seja reiniciado.
+Agradecemos igualmente aos nossos amigos que contribuíram durante a fase de testes beta fechados, apresentando sugestões, realizando testes e comunicando erros.
 
-### Desenvolvimento futuro
+Também agradecemos a todos os usuários que experimentarem este complemento e pedimos que nos comuniquem quaisquer problemas que encontrem, utilizando os dados de contato fornecidos no início deste documento.
 
-Este complemento é um protótipo inicial, mas já está perfeitamente funcional. As versões futuras podem incluir:
-
-- Instâncias de sintetizador ilimitadas, permitindo que você use diferentes perfis de voz e altere livremente o sintetizador
-- Opções de configuração que permitirão controlar o funcionamento interno do sintetizador.
-
-### Agradecimentos
-
-Esse projeto foi possível graças ao apoio das ferramentas de inteligência artificial Claude, Grok e ChatGPT, que contribuíram em diferentes fases do desenvolvimento técnico e conceitual do complemento.
-
-Os autores também gostariam de agradecer aos amigos que contribuíram durante a fase de testes fechados com sugestões e relatórios de bugs.
-
-Da mesma forma, os autores agradecem a todos que experimentarem este complemento a partir de agora e pedem que quaisquer bugs sejam relatados usando os dados de contato indicados no início deste documento.
-
-Por último, mas não menos importante, agradecemos profundamente ao Denis Renato da Costa e à MicroPower Software, que gentilmente nos forneceram o DeltaTalk SDK e suas APIs de desenvolvimento, sem os quais nada disso seria possível.
+Por último, mas não menos importante, deixamos também o nosso agradecimento ao Claude (Anthropic), ao ChatGPT (OpenAI) e ao Grok (xAI). Estas ferramentas de inteligência artificial desempenharam um papel importante em várias fases do desenvolvimento técnico e conceitual do projeto, prestando apoio à pesquisa, à implementação de soluções, à análise de código e à documentação.
 
 ### Histórico de alterações
+
+#### Versão 0.4.2
+Esta versão focou na correção de erros estruturais graves e na modernização da forma como o sintetizador processa o áudio.
+
+    - Foi corrigido um erro de indentação no código que impedia o NVDA de encerrar corretamente a instância da DLL ao mudar de sintetizador. Isso provocava a criação de "instâncias órfãs" que se acumulavam e faziam com que o sintetizador travasse após algumas mudanças.
+- O modo de reprodução direta foi removido. O DeltaTalk utiliza agora exclusivamente o NVWave (geração de buffer PCM), o que resolve problemas antigos com dispositivos de áudio secundários.
+- A configuração experimental "Usar o NVWave para reprodução de áudio" foi removida do painel de configurações do complemento(incluindo a caixa de diálogo de aviso "funcionalidade experimental, pode causar problemas"). Já não fazia sentido como opção, uma vez que se tornou a única forma de reproduzir áudio.
+    - Foi introduzido um bloqueio ("dll_lock") nas chamadas à DLL para evitar conflitos entre os threads de áudio e do NVDA.
+- Já não é necessário dividir textos longos em blocos de 100 caracteres; o motor processa agora, de forma nativa, textos de qualquer tamanho.
+- As letras maiúsculas acentuadas são agora normalizadas no modo de soletração através da nova função "normalize_for_spelling" que permite uma leitura mais clara, letra por letra.
+- Durante a leitura contínua (Say All), o cursor do sistema passa agora a seguir corretamente o texto.
+- Foram adicionadas novas constantes de configuração da DLL ao código, embora ainda não estejam ativas para o usuário final.
+    - A versão mínima do NVDA subiu de 2023.1 para 2025.1; a última versão testada subiu de 2025.1 para 2025.3.
+    - No "Modo Virtual Vision", o "MENUITEM" foi adicionado à lista de tipos de controle cuja descrição é anunciada (itens de menu com descrição agora passam a ser lidos).
 
 #### Versão 0.4.1
 

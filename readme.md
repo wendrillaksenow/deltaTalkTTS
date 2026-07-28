@@ -28,9 +28,7 @@ You can also quickly access the "Select Synthesizer" dialog with the shortcut NV
 
 As of version 0.4, it is no longer necessary to copy the DeltaTalk data files to the NVDA program folder. These will be loaded from the folder of the add-on itself.
 
-Although we can't guarantee it, some of the problems reported by certain users are supposedly solved with this solution. However, some more specific problems may persist.
-
-Because it is an old component (almost 30 years old), the synthesizer can be unstable or have problems that make it difficult or even impossible to operate on more modern computers. We recently discovered this and all we can do is ask users to be patient and avoid using it at full speed, which might alleviate these problems a little.
+With the improvements introduced in the most recent versions, the synthesizer's stability has been significantly enhanced. However, since this is an older component (nearly 30 years old), problems may still occur on some newer systems.
 
 ### Pronunciation and Symbol Dictionaries
 
@@ -44,13 +42,13 @@ Please note that this setting will be automatically reverted if, when restarting
 
 In addition, DeltaTalk includes an internal pronunciation dictionary, which contains more than 100,000 pronunciation rules for Portuguese language words. This dictionary is included in the add-on package and is essential for the synthesizer to work. It will be updated regularly with new pronunciation rules as the add-on is updated.
 
-### Secondary audio devices and audio ducking mode
+### Secondary Audio Devices and audio ducking mode
 
-As of version 0.3, the add-on includes initial support for audio ducking mode (Shift+NVDA+D) and secondary audio devices.
+Starting with version 0.3, the add-on includes initial support for secondary audio devices.
 
-Please note that this feature is still in the experimental phase and may present problems, so it is disabled by default.
+With the improvements introduced in version 0.4.2, this feature has been completely redesigned and is no longer experimental; It is now the default method for audio playback, replacing the previous method that used the resources provided by the DeltaTalk DLL itself, which has been completely removed. This has resulted in greater stability for the synthesizer and also allows for the use of secondary audio devices, which are now fully supported.
 
-See the "Change history" section below to find out how you can activate this feature and get more information.
+The audio ducking mode (NVDA+Shift+D) is also fully supported.
 
 ### Virtual Vision mode
 
@@ -62,36 +60,36 @@ See more about this feature in the "Virtual Vision Mode" section below.
 
 DeltaTalk now includes a category in the NVDA settings dialog that allows you to adjust some of the add-on's operating options.
 
-Initially, only an option to enable or disable the experimental use of NVWave mode for audio playback and a button to adjust the options for the new "Virtual Vision Mode" are available. In the future, more options will be added that will allow you to adjust the reading mode and the operation of the synthesizer itself.
+Initially, only a button to adjust the options for the new "Virtual Vision Mode" are available. In the future, more options will be added that will allow you to adjust the reading mode and the operation of the synthesizer itself.
 
-### Known issues
+### Special Thanks
 
-- The synthesizer is limited to 3 instances at a time. This limitation is imposed by the DeltaTalk DLL and cannot be circumvented, at least not yet.
+This project was made possible thanks to the great generosity of Mr. Denis Renato da Costa and MicroPower Software, to whom we extend our most sincere gratitude. 
+It was thanks to the availability of the DeltaTalk SDK and its development APIs that this project became a reality.
 
-    - If you use NVDA with a configuration profile with different voices, after the third change, the synthesizer will lock and will not load until NVDA is restarted.
-    - Likewise, if you manually switch to another synthesizer and then back to DeltaTalk, it will lock after the third switch until NVDA is restarted.
+We would also like to extend a very special thank you to Tyler Spivey, whose extensive overhaul of the synthesizer driver helped resolve several long-standing issues related to audio playback, resource management, continuous reading, and the overall stability of DeltaTalk.
 
-- During continuous reading, the system cursor does not follow the synthesizer. Instead, it jumps straight to the end of the text.
-- In some cases, the synthesizer may crash completely and remain unvoiced until NVDA is restarted.
+We would also like to thank our friends who contributed during the closed beta testing phase by offering suggestions, conducting tests, and reporting bugs.
 
-### Future development
+We would also like to thank all users who try out this add-on, and we ask that you report any issues you encounter using the contact information provided at the beginning of this document.
 
-This add-on is an early prototype, but is already fully functional. Future versions may include:
-
-- Unlimited synthesizer instances, allowing you to use different voice profiles and freely change the synthesizer
-- Configuration options that will allow you to control the internal workings of the synthesizer
-
-### Acknowledgements
-
-This project was made possible thanks to the support of the artificial intelligence tools Claude, Grok and ChatGPT, which contributed at different stages of the technical and conceptual development of the add-on.
-
-The authors would also like to thank the friends who contributed during the closed testing phase with suggestions and bug reports.
-
-Likewise, the authors would like to thank everyone who tries this add-on from now on and ask that any bugs be reported using the contact details provided at the beginning of this document.
-
-Last but not least, here are our deepest thanks to Denis Renato da Costa and MicroPower Software, who kindly provided us with the DeltaTalk SDK and its development APIs, without which none of this would be possible.
+Last but not least, we’d also like to thank Claude (Anthropic), ChatGPT (OpenAI), and Grok (xAI). These artificial intelligence tools played an important role in various phases of the project’s technical and conceptual development, supporting research, solution implementation, code analysis, and documentation.
 
 ### Change history
+
+#### Version 0.4.2 (
+This version focused on fixing serious structural bugs and modernizing the way the synthesizer processes audio.
+
+    - A formatting error in the code that prevented NVDA from properly closing the DLL instance when switching speech synthesizers has been fixed. This led to the creation of "orphan instances" that would accumulate and cause the synthesizer to lock after a few changes.
+    - Direct playback mode has been removed. DeltaTalk now uses NVWave (PCM buffer generation) exclusively, which resolves long-standing issues with secondary audio devices.
+    - The experimental setting "Use NVWave for audio playback" has been removed from the add-on's settings panel (including the warning dialog box that says "Experimental feature; may cause problems"). It no longer made sense as an option, since it had become the only way to play audio.
+    - A lock ("dll_lock") has been added to DLL calls to prevent conflicts between the audio and NVDA threads.
+    - It is no longer necessary to divide long texts into 100-character blocks; The engine now natively processes text of any length.
+    - Accented capital letters are now normalized in spelling mode using the new "normalize_for_spelling" function which makes it easier to read, letter by letter.
+    - During continuous reading (Say All), the system cursor now correctly follows the text.
+    - New DLL configuration constants have been added to the code, although they are not yet active for the end user.
+    - The minimum version of NVDA has been updated from 2023.1 to 2025.1; The latest tested version has been updated from 2025.1 to 2025.3.
+    - In "Virtual Vision Mode", the "MENUITEM" has been added to the list of control types for which descriptions are announced (menu items with descriptions are now read aloud).
 
 #### Version 0.4.1
 

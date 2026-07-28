@@ -26,7 +26,7 @@ addon_info = {
 	"addon_description": _("""DeltaTalk is the first high-quality speech synthesizer available for the Portuguese language.
 This add-on implements NVDA compatibility with this synthesizer."""),
 	# version
-	"addon_version": "0.4.1",
+	"addon_version": "0.4.2",
 	# Author(s)
 	"addon_author": "Patrick Barboza <patrickbarboza774@gmail.com>, Wendrill Aksenow Brandão <wendrillaksenow@gmail.com",
 	# URL for the add-on documentation support
@@ -36,9 +36,9 @@ This add-on implements NVDA compatibility with this synthesizer."""),
 	# Documentation file name
 	"addon_docFileName": "readme.html",
 	# Minimum NVDA version supported (e.g. "2019.3.0", minor version is optional)
-	"addon_minimumNVDAVersion": 2023.1,
+	"addon_minimumNVDAVersion": 2025.1,
 	# Last NVDA version supported/tested (e.g. "2024.4.0", ideally more recent than minimum version)
-	"addon_lastTestedNVDAVersion": 2025.1,
+	"addon_lastTestedNVDAVersion": 2025.3,
 	# Add-on update channel (default is None, denoting stable releases,
 	# and for development releases, use "dev".)
 	# Do not change unless you know what you are doing!

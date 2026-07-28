@@ -457,7 +457,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 			description_parts.append(self.get_control_type(obj))
 
 		# Announce the description of the objects that have it
-		if obj.role in [controlTypes.Role.ALERT, controlTypes.Role.BUTTON, controlTypes.Role.COMBOBOX, controlTypes.Role.DIALOG, controlTypes.Role.EDITABLETEXT, controlTypes.Role.GROUPING, controlTypes.Role.LINK, controlTypes.Role.LISTITEM, controlTypes.Role.MENUBAR, controlTypes.Role.MENUBUTTON, controlTypes.Role.PROPERTYPAGE, controlTypes.Role.SCROLLBAR, controlTypes.Role.SPLITBUTTON, controlTypes.Role.STATICTEXT, controlTypes.Role.TERMINAL, controlTypes.Role.TOGGLEBUTTON, controlTypes.Role.TOOLBAR]:
+		if obj.role in [controlTypes.Role.ALERT, controlTypes.Role.BUTTON, controlTypes.Role.COMBOBOX, controlTypes.Role.DIALOG, controlTypes.Role.EDITABLETEXT, controlTypes.Role.GROUPING, controlTypes.Role.LINK, controlTypes.Role.LISTITEM, controlTypes.Role.MENUBAR, controlTypes.Role.MENUBUTTON, controlTypes.Role.MENUITEM, controlTypes.Role.PROPERTYPAGE, controlTypes.Role.SCROLLBAR, controlTypes.Role.SPLITBUTTON, controlTypes.Role.STATICTEXT, controlTypes.Role.TERMINAL, controlTypes.Role.TOGGLEBUTTON, controlTypes.Role.TOOLBAR]:
 			if obj.description:
 				description_parts.append(obj.description)
 
