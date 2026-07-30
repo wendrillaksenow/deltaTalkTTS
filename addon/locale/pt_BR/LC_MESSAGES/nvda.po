@@ -5,10 +5,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: 'deltaTalk' '0.4.2'\n"
+"Project-Id-Version: 'deltaTalk' '2026.02.11'\n"
 "Report-Msgid-Bugs-To: 'nvda-translations@groups.io'\n"
-"POT-Creation-Date: 2026-07-28 15:32-0300\n"
-"PO-Revision-Date: 2026-07-28 15:36-0300\n"
+"POT-Creation-Date: 2026-07-29 13:19-0300\n"
+"PO-Revision-Date: 2026-07-29 15:14-0300\n"
 "Last-Translator: \n"
 "Language-Team: Wendrill Aksenow Brandão <wendrillaksenow@gmail.com>\n"
 "Language: pt_BR\n"
@@ -541,363 +541,13 @@ msgstr "{chars} caracteres selecionados"
 msgid "Selected {text}"
 msgstr "Selecionado {text}"
 
-#: addon\synthDrivers\deltatalk.py:26
-msgid "Operation completed successfully"
-msgstr "Operação concluída com sucesso"
-
-#: addon\synthDrivers\deltatalk.py:27
-msgid "The synthesizer is not initialized"
-msgstr "O sintetizador não foi inicializado"
-
-#: addon\synthDrivers\deltatalk.py:28
-msgid "The synthesizer is busy processing another task"
-msgstr "O sintetizador está ocupado processando outra tarefa"
-
-#: addon\synthDrivers\deltatalk.py:29
-msgid "Invalid command issued to the synthesizer"
-msgstr "Comando inválido enviado ao sintetizador"
-
-#: addon\synthDrivers\deltatalk.py:30
-msgid "Failed to initialize audio processing subsystem"
-msgstr "Falha ao inicializar o subsistema de processamento de áudio"
-
-#: addon\synthDrivers\deltatalk.py:31
-msgid "Failed to open the required file"
-msgstr "Falha ao abrir o arquivo necessário"
-
-#: addon\synthDrivers\deltatalk.py:32
-msgid "Failed to write to the specified file"
-msgstr "Falha ao gravar no arquivo especificado"
-
-#: addon\synthDrivers\deltatalk.py:33
-msgid "Failed to initialize the synthesizer engine"
-msgstr "Falha ao inicializar o motor de síntese"
-
-#: addon\synthDrivers\deltatalk.py:34
-msgid "Insufficient memory to process the request"
-msgstr "Memória insuficiente para processar a solicitação"
-
-#: addon\synthDrivers\deltatalk.py:35
-msgid "Audio device is already in use by another program"
-msgstr "O dispositivo de áudio já está em uso por outro programa"
-
-#: addon\synthDrivers\deltatalk.py:36
-msgid "Failed to open the audio device"
-msgstr "Falha ao abrir o dispositivo de áudio"
-
-#: addon\synthDrivers\deltatalk.py:37
-msgid "Failed to send audio buffer to the sound card"
-msgstr "Falha ao enviar o buffer de áudio para a placa de som"
-
-#: addon\synthDrivers\deltatalk.py:38
-msgid "Audio format not supported by the sound card"
-msgstr "Formato de áudio não suportado pela placa de som"
-
-#: addon\synthDrivers\deltatalk.py:39
-msgid "Audio output device is not available"
-msgstr "O dispositivo de saída de áudio não está disponível"
-
-#: addon\synthDrivers\deltatalk.py:40
-msgid "Error communicating with the sound card driver"
-msgstr "Erro na comunicação com o driver da placa de som"
-
-#: addon\synthDrivers\deltatalk.py:41
-msgid "Insufficient memory to store synthesized audio"
-msgstr "Memória insuficiente para armazenar áudio sintetizado"
-
-#: addon\synthDrivers\deltatalk.py:42
-msgid "The provided value is out of range"
-msgstr "O valor fornecido está fora do intervalo"
-
-#: addon\synthDrivers\deltatalk.py:43
-msgid "PCM audio processing completed"
-msgstr "Processamento de áudio PCM concluído"
-
-#: addon\synthDrivers\deltatalk.py:44
-msgid "Internal signal processing error"
-msgstr "Erro de processamento de sinal interno"
-
-#: addon\synthDrivers\deltatalk.py:45
-msgid "DSP file not found"
-msgstr "Arquivo DSP não encontrado"
-
-#: addon\synthDrivers\deltatalk.py:46
-msgid "Prosody modeling file not found"
-msgstr "Arquivo de modelagem de prosódia não encontrado"
-
-#: addon\synthDrivers\deltatalk.py:47
-msgid ""
-"The number of simultaneous instances of the synthesizer has been extrapolated"
-msgstr "O número de instâncias simultâneas do sintetizador foi extrapolado"
-
 #. Add-on summary/title, usually the user visible name of the add-on
 #. Translators: Summary/title for this add-on
 #. to be shown on installation and add-on information found in add-on store
-#: addon\synthDrivers\deltatalk.py:110 buildVars.py:21
+#: addon\synthDrivers\deltatalk.py:28 addon\synthDrivers\deltatalk.py:79
+#: buildVars.py:21
 msgid "MicroPower DeltaTalk TTS"
 msgstr "MicroPower DeltaTalk TTS"
-
-#: addon\synthDrivers\deltatalk.py:134
-#, python-brace-format
-msgid "Checking the path: {path}"
-msgstr "Verificando o caminho: {path}"
-
-#: addon\synthDrivers\deltatalk.py:136
-msgid "Dtalk32.dll not found"
-msgstr "Dtalk32.dll não encontrado"
-
-#: addon\synthDrivers\deltatalk.py:140
-msgid "Dtalk32.dll loaded successfully"
-msgstr "Dtalk32.dll carregado com sucesso"
-
-#: addon\synthDrivers\deltatalk.py:143
-#, python-brace-format
-msgid "Failed to load DLL: {error}"
-msgstr "Falha ao carregar DLL: {error}"
-
-#: addon\synthDrivers\deltatalk.py:167
-#, python-brace-format
-msgid "DLL not found in: {path}"
-msgstr "DLL não encontrada em: {path}"
-
-#: addon\synthDrivers\deltatalk.py:168
-msgid "DeltaTalk DLL not found. Check the installation of the add-on."
-msgstr ""
-"DLL do DeltaTalk não encontrada. Verifique a instalação do complemento."
-
-#: addon\synthDrivers\deltatalk.py:172
-msgid "DLL loaded successfully"
-msgstr "DLL carregada com sucesso"
-
-#: addon\synthDrivers\deltatalk.py:174
-#, python-brace-format
-msgid "Error loading DeltaTalk DLL in {path}: {error}"
-msgstr "Erro ao carregar a DLL do DeltaTalk em {path}: {error}"
-
-#: addon\synthDrivers\deltatalk.py:176
-#, python-brace-format
-msgid "Failed to load DLL Dtalk32.dll: {error}"
-msgstr "Falha ao carregar a DLL Dtalk32.dll: {error}"
-
-#: addon\synthDrivers\deltatalk.py:179
-msgid "DeltaTalk synthesizer failed to initialize"
-msgstr "Falha ao inicializar o sintetizador DeltaTalk"
-
-#: addon\synthDrivers\deltatalk.py:185 addon\synthDrivers\deltatalk.py:223
-#, python-brace-format
-msgid "Error managing symbol dictionary: {error}"
-msgstr "Erro ao gerenciar o dicionário de símbolos: {error}"
-
-#: addon\synthDrivers\deltatalk.py:194
-msgid "Attempt to initialize TTS without the DLL loaded."
-msgstr "Tentativa de inicializar o TTS sem a DLL carregada."
-
-#: addon\synthDrivers\deltatalk.py:197
-msgid "Starting TTS initialization"
-msgstr "Iniciando inicialização do TTS"
-
-#: addon\synthDrivers\deltatalk.py:200
-#, python-brace-format
-msgid "Error initializing TTS: {error}, error code: {code} ({message})"
-msgstr "Erro ao inicializar o TTS: {error}, código de erro: {code} ({message})"
-
-#: addon\synthDrivers\deltatalk.py:201 addon\synthDrivers\deltatalk.py:315
-#: addon\synthDrivers\deltatalk.py:339 addon\synthDrivers\deltatalk.py:407
-#: addon\synthDrivers\deltatalk.py:417 addon\synthDrivers\deltatalk.py:474
-#: addon\synthDrivers\deltatalk.py:559
-msgid "Unknown error"
-msgstr "Erro desconhecido"
-
-#: addon\synthDrivers\deltatalk.py:204
-#, python-brace-format
-msgid "DeltaTalk initialized. Instance: {instance}"
-msgstr "DeltaTalk inicializado. Instância: {instance}"
-
-#: addon\synthDrivers\deltatalk.py:208
-#, python-brace-format
-msgid "Error initializing TTS: {error}"
-msgstr "Erro ao inicializar o TTS: {error}"
-
-#: addon\synthDrivers\deltatalk.py:219
-msgid "DeltaTalk symbol dictionary automatically activated"
-msgstr "Dicionário de símbolos do Deltatalk ativado automaticamente"
-
-#: addon\synthDrivers\deltatalk.py:221
-msgid "DeltaTalk symbol dictionary already active"
-msgstr "O dicionário de símbolos do DeltaTalk já está ativo"
-
-#: addon\synthDrivers\deltatalk.py:242
-#, python-brace-format
-msgid ""
-"nvwave configured: {rate}Hz, {channels} channels, {bits} bits, device: "
-"{device}"
-msgstr ""
-"nvwave configurado: {rate}Hz, {channels} canais, {bits} bits, dispositivo: "
-"{device}"
-
-#: addon\synthDrivers\deltatalk.py:245
-#, python-brace-format
-msgid "Error configuring nvwave: {error}"
-msgstr "Erro ao configurar nvwave: {error}"
-
-#: addon\synthDrivers\deltatalk.py:254
-msgid "Audio thread started"
-msgstr "Thread de áudio iniciada"
-
-#: addon\synthDrivers\deltatalk.py:264
-#, python-brace-format
-msgid "Processing text in audio worker: {text}, index: {index}"
-msgstr ""
-"Processando texto no gerenciador da fila de áudio: {text}, índice: {index}"
-
-#: addon\synthDrivers\deltatalk.py:270
-#, python-brace-format
-msgid "Error in audio worker: {error}"
-msgstr "Erro no gerenciador da fila de áudio: {error}"
-
-#: addon\synthDrivers\deltatalk.py:300
-#, python-brace-format
-msgid "Starting multi-block audio generation, text length: {length}"
-msgstr ""
-"Iniciando a geração de áudio multi-blocos, comprimento do texto: {length}"
-
-#: addon\synthDrivers\deltatalk.py:314
-#, python-brace-format
-msgid ""
-"Error starting multi-block audio: {error}, error code: {code} ({message})"
-msgstr ""
-"Erro ao iniciar áudio multi-blocos: {error}, código de erro: {code} "
-"({message})"
-
-#: addon\synthDrivers\deltatalk.py:338
-#, python-brace-format
-msgid ""
-"Error processing multi-block audio: {error}, error code: {code} ({message})"
-msgstr ""
-"Erro ao processar áudio multi-blocos: {error}, código de erro: {code} "
-"({message})"
-
-#: addon\synthDrivers\deltatalk.py:355
-#, python-brace-format
-msgid "Exception in audio generation: {error}"
-msgstr "Exceção na geração de áudio: {error}"
-
-#: addon\synthDrivers\deltatalk.py:363
-msgid "Speech attempt without initialized instance."
-msgstr "Tentativa de fala sem instância inicializada."
-
-#: addon\synthDrivers\deltatalk.py:406
-#, python-brace-format
-msgid "Error when applying settings: {error}, error code: {code} ({message})"
-msgstr ""
-"Erro ao aplicar configurações: {error}, código de erro: {code} ({message})"
-
-#: addon\synthDrivers\deltatalk.py:409
-#, python-brace-format
-msgid "Settings applied: rate={rate}, volume={volume}, pitch={pitch}"
-msgstr ""
-"Configurações aplicadas: velocidade={rate}, volume={volume}, tom={pitch}"
-
-#: addon\synthDrivers\deltatalk.py:416
-#, python-brace-format
-msgid "Error when applying voice: {error}, error code: {code} ({message})"
-msgstr "Erro ao aplicar voz: {error}, código de erro: {code} ({message})"
-
-#: addon\synthDrivers\deltatalk.py:419
-#, python-brace-format
-msgid "Applied voice: {voice} (ID: {id})"
-msgstr "Voz aplicada: {voice} (ID: {id})"
-
-#: addon\synthDrivers\deltatalk.py:432
-#, python-brace-format
-msgid "Speed set to {rate} (converted from {original})"
-msgstr "Velocidade configurada para {rate} (convertido de {original})"
-
-#: addon\synthDrivers\deltatalk.py:445
-#, python-brace-format
-msgid "Pitch set to {pitch} (converted from {original})"
-msgstr "Tom configurado para {pitch} (convertido de {original})"
-
-#: addon\synthDrivers\deltatalk.py:458
-#, python-brace-format
-msgid "Volume set to {volume} (converted from {original})"
-msgstr "Volume configurado para {volume} (convertido de {original})"
-
-#: addon\synthDrivers\deltatalk.py:473
-#, python-brace-format
-msgid "Error configuring voice: {error}, error code: {code} ({message})"
-msgstr "Erro ao configurar voz: {error}, código de erro: {code} ({message})"
-
-#: addon\synthDrivers\deltatalk.py:476
-#, python-brace-format
-msgid "Voice changed to {voice}"
-msgstr "Voz alterada para {voice}"
-
-#: addon\synthDrivers\deltatalk.py:488
-#, python-brace-format
-msgid "Reconfiguring nvwave for new sample rate: {rate}Hz"
-msgstr "Reconfigurando o nvwave para nova taxa de amostragem: {rate}Hz"
-
-#: addon\synthDrivers\deltatalk.py:501
-msgid "Text paused"
-msgstr "Texto pausado"
-
-#: addon\synthDrivers\deltatalk.py:505
-msgid "Text resumed"
-msgstr "Texto retomado"
-
-#: addon\synthDrivers\deltatalk.py:509
-msgid "nvwave paused"
-msgstr "nvwave pausado"
-
-#: addon\synthDrivers\deltatalk.py:509
-msgid "nvwave resumed"
-msgstr "nvwave retomado"
-
-#: addon\synthDrivers\deltatalk.py:511
-#, python-brace-format
-msgid "Error pausing/resuming nvwave: {error}"
-msgstr "Erro ao pausar/retomar nvwave: {error}"
-
-#: addon\synthDrivers\deltatalk.py:518
-msgid "Text stopped"
-msgstr "Texto parado"
-
-#: addon\synthDrivers\deltatalk.py:530
-msgid "nvwave stopped"
-msgstr "nvwave parado"
-
-#: addon\synthDrivers\deltatalk.py:532
-#, python-brace-format
-msgid "Error stopping nvwave: {error}"
-msgstr "Erro ao parar o nvwave: {error}"
-
-#: addon\synthDrivers\deltatalk.py:544
-msgid "Audio thread did not terminate gracefully"
-msgstr "A thread de áudio não terminou de forma adequada"
-
-#: addon\synthDrivers\deltatalk.py:549
-msgid "nvwave player closed"
-msgstr "reprodutor nvwave fechado"
-
-#: addon\synthDrivers\deltatalk.py:551
-#, python-brace-format
-msgid "Error closing nvwave player: {error}"
-msgstr "Erro ao fechar o reprodutor nvwave: {error}"
-
-#: addon\synthDrivers\deltatalk.py:558
-#, python-brace-format
-msgid "Error when closing: {error}, error code: {code} ({message})"
-msgstr "Erro ao fechar: {error}, código de erro: {code} ({message})"
-
-#: addon\synthDrivers\deltatalk.py:561
-msgid "DeltaTalk synthesizer successfully closed"
-msgstr "Sintetizador DeltaTalk encerrado com sucesso"
-
-#: addon\synthDrivers\deltatalk.py:564
-#, python-brace-format
-msgid "Error closing the synthesizer: {error}"
-msgstr "Erro ao fechar o sintetizador: {error}"
 
 #. Add-on description
 #. Translators: Long description to be shown for this add-on on add-on information from add-on store
@@ -911,7 +561,48 @@ msgstr ""
 "para a língua portuguesa.\n"
 "Este complemento implementa a compatibilidade do NVDA com este sintetizador."
 
-#: buildVars.py:104
+#. Brief changelog for this version
+#. Translators: what's new content for the add-on version to be shown in the add-on store
+#: buildVars.py:30
+msgid ""
+"- The main new feature in this version is compatibility with the new 64-bit "
+"version of NVDA.\n"
+"\n"
+"    - Since the original engine (Dtalk32.dll) is 32-bit and cannot be "
+"recompiled, the driver has been split. Now, a \"bridge\" (proxy) runs in "
+"NVDA's 64-bit main process and communicates with the full logic, which "
+"remains in a 32-bit subprocess.\n"
+"    - Within the 32-bit subprocess, virtually all \"log.debug\" and \"log."
+"error\" messages have been removed (the synthDriverHost32 environment is "
+"more restricted than that of the full NVDA). In practice, this makes it "
+"harder to diagnose problems that occur specifically within that subprocess, "
+"since fewer details are recorded in the NVDA log. However, this is a measure "
+"we have adopted temporarily while we explore safe ways to reintroduce them.\n"
+"\n"
+"- The keyboard shortcut for \"Virtual Vision Mode\" has changed from "
+"\"NVDA+Shift+V\" to \"NVDA+Control+Shift+V\" to avoid conflicts with the "
+"\"Vision Assistant Pro\" add-on."
+msgstr ""
+"- A principal novidade desta versão é a compatibilidade com a nova versão de "
+"64 bits do NVDA.\n"
+"\n"
+"    - Como o motor original (Dtalk32.dll) é de 32 bits e não pode ser "
+"recompilado, o driver foi dividido. Agora, uma \"ponte\" (proxy) é executada "
+"no processo principal de 64 bits do NVDA e se comunica com a lógica "
+"completa, que permanece em um subprocesso de 32 bits.\n"
+"    - No subprocesso de 32 bits, praticamente todas as mensagens \"log."
+"debug\" e \"log.error\" foram removidas (o ambiente do synthDriverHost32 é "
+"mais restrito do que o do NVDA completo). Na prática, isso torna mais "
+"difícil diagnosticar problemas que ocorrem especificamente nesse "
+"subprocesso, uma vez que são registrados menos detalhes no log do NVDA. No "
+"entanto, trata-se de uma medida que adotamos temporariamente, enquanto "
+"procuramos formas seguras de reintroduzi-las.\n"
+"\n"
+"- O atalho de teclado para o \"Modo Virtual Vision\" mudou de "
+"\"NVDA+Shift+V\" para \"NVDA+Control+Shift+V\" para evitar conflitos com o "
+"complemento \"Assistente de Visão Pro\"."
+
+#: buildVars.py:112
 msgid "DeltaTalk Symbol Dictionary"
 msgstr "Dicionário de Símbolos do DeltaTalk"
 

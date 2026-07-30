@@ -28,7 +28,19 @@ You can also quickly access the "Select Synthesizer" dialog with the shortcut NV
 
 As of version 0.4, it is no longer necessary to copy the DeltaTalk data files to the NVDA program folder. These will be loaded from the folder of the add-on itself.
 
-With the improvements introduced in the most recent versions, the synthesizer's stability has been significantly enhanced. However, since this is an older component (nearly 30 years old), problems may still occur on some newer systems.
+ With the improvements introduced in the most recent versions, the synthesizer's stability has been significantly enhanced. However, since this is an older component (nearly 30 years old), problems may still occur on some newer systems.
+
+Important Note on Compatibility
+
+The DeltaTalk 2026.x series has been redesigned for the new 64-bit NVDA and requires NVDA 2026.1 or later.
+
+If you need to continue using NVDA 2025.3 or an earlier version, you should install [version 0.4.2](#version-042), which remains compatible with the 32-bit version of NVDA.	
+
+Some older synthesizers that run through synthDriverHost32, including DeltaTalk, may require the Microsoft Visual C++ Redistributable Package to function properly.
+If the synthesizer does not load or remains silent, install the official Microsoft redistributable packages and restart NVDA.
+
+- [Microsoft Visual C++ Redistributable X86 (recommended)](https://aka.ms/vs/17/release/vc_redist.x86.exe)
+- [Microsoft Visual C++ Redistributable X64 (optional)](https://aka.ms/vs/17/release/vc_redist.x64.exe)
 
 ### Pronunciation and Symbol Dictionaries
 
@@ -48,7 +60,7 @@ Starting with version 0.3, the add-on includes initial support for secondary aud
 
 With the improvements introduced in version 0.4.2, this feature has been completely redesigned and is no longer experimental; It is now the default method for audio playback, replacing the previous method that used the resources provided by the DeltaTalk DLL itself, which has been completely removed. This has resulted in greater stability for the synthesizer and also allows for the use of secondary audio devices, which are now fully supported.
 
-The audio ducking mode (NVDA+Shift+D) is also fully supported.
+However, due to technical limitations (specifically related to the 32-bit subprocess), the audio ducking mode (Shift+NVDA+D) is not currently supported.
 
 ### Virtual Vision mode
 
@@ -62,12 +74,19 @@ DeltaTalk now includes a category in the NVDA settings dialog that allows you to
 
 Initially, only a button to adjust the options for the new "Virtual Vision Mode" are available. In the future, more options will be added that will allow you to adjust the reading mode and the operation of the synthesizer itself.
 
+### Version 0.4.2
+
+Version 0.4.2 was initially used only during the internal development of DeltaTalk. It was in this version that Tyler Spivey carried out a major overhaul of the synthesizer driver, resolving several long-standing issues related to audio playback, resource management, and continuous reading, as well as laying the groundwork for the future migration to the 64-bit version of NVDA.
+Although it was not published in the NVDA add-on store, this version is now [available for download](https://github.com/wendrillaksenow/deltaTalkTTS/releases/download/0.4.2/deltaTalk-0.4.2.nvda-addon) as the last version compatible with NVDA 2025.3 and other 32-bit versions.
+
 ### Special Thanks
 
 This project was made possible thanks to the great generosity of Mr. Denis Renato da Costa and MicroPower Software, to whom we extend our most sincere gratitude. 
 It was thanks to the availability of the DeltaTalk SDK and its development APIs that this project became a reality.
 
 We would also like to extend a very special thank you to Tyler Spivey, whose extensive overhaul of the synthesizer driver helped resolve several long-standing issues related to audio playback, resource management, continuous reading, and the overall stability of DeltaTalk.
+
+Similarly, we would like to express our sincere gratitude to our friend Nuno Costa from Portugal, whose collaboration was essential during the migration of the add-on to the new 64-bit version of NVDA. In addition to the various improvements made to the code, he was responsible for researching and implementing communication between NVDA and the 32-bit subprocess using the "synthDriverHost32" mechanism, thereby enabling DeltaTalk's compatibility with NVDA's new architecture.
 
 We would also like to thank our friends who contributed during the closed beta testing phase by offering suggestions, conducting tests, and reporting bugs.
 
@@ -76,6 +95,15 @@ We would also like to thank all users who try out this add-on, and we ask that y
 Last but not least, we’d also like to thank Claude (Anthropic), ChatGPT (OpenAI), and Grok (xAI). These artificial intelligence tools played an important role in various phases of the project’s technical and conceptual development, supporting research, solution implementation, code analysis, and documentation.
 
 ### Change history
+
+#### Version 2026.02.11
+
+- The main new feature in this version is compatibility with the new 64-bit version of NVDA.
+
+    - Since the original engine (Dtalk32.dll) is 32-bit and cannot be recompiled, the driver has been split. Now, a "bridge" (proxy) runs in NVDA's 64-bit main process and communicates with the full logic, which remains in a 32-bit subprocess.
+    - Within the 32-bit subprocess, virtually all "log.debug" and "log.error" messages have been removed (the synthDriverHost32 environment is more restricted than that of the full NVDA). In practice, this makes it harder to diagnose problems that occur specifically within that subprocess, since fewer details are recorded in the NVDA log. However, this is a measure we have adopted temporarily while we explore safe ways to reintroduce them.
+
+- The keyboard shortcut for "Virtual Vision Mode" has changed from "NVDA+Shift+V" to "NVDA+Control+Shift+V" to avoid conflicts with the "Vision Assistant Pro" add-on.
 
 #### Version 0.4.2 (
 This version focused on fixing serious structural bugs and modernizing the way the synthesizer processes audio.

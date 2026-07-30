@@ -22,8 +22,6 @@ O DeltaTalk é o primeiro sintetizador de fala de alta qualidade, disponível pa
 
 O extra pode ser transferido e instalado a partir da loja de extras do NVDA. Basta pesquisar por "MicroPower DeltaTalk TTS.
 
-
-
 Após a instalação, aceda às configurações de voz do NVDA (NVDA+Ctrl+V) prima o botão "Alterar", e selecione o sintetizador MicroPower DeltaTalk TTS.
 
 Também pode aceder rapidamente ao diálogo "Selecionar sintetizador" com o atalho NVDA+CTRL+S.
@@ -31,6 +29,18 @@ Também pode aceder rapidamente ao diálogo "Selecionar sintetizador" com o atal
 A partir da versão 0.4, já não é necessário copiar os ficheiros de dados do DeltaTalk para a pasta do programa NVDA. Estes serão carregados a partir da pasta do próprio extra.
 
 Com as melhorias introduzidas nas versões mais recentes, a estabilidade do sintetizador foi significativamente reforçada. No entanto, uma vez que se trata de um componente antigo (com quase 30 anos de idade), ainda podem ocorrer problemas em alguns sistemas mais recentes.
+
+Nota importante sobre a compatibilidade
+
+A série 2026.x do DeltaTalk foi redesenhada para o novo NVDA de 64 bits e requer o NVDA 2026.1 ou posterior.
+
+Se necessitar de continuar a utilizar o NVDA 2025.3 ou uma versão anterior, deverá instalar a [versão 0.4.2](#versao-042), que continua a ser compatível com o NVDA de 32 bits.
+
+Alguns sintetizadores mais antigos que funcionam através do synthDriverHost32, incluindo o DeltaTalk, podem necessitar do pacote redistribuível do Microsoft Visual C++ para funcionar corretamente.
+Se o sintetizador não carregar ou permanecer em silêncio, instale os pacotes redistribuíveis oficiais da Microsoft e reinicie o NVDA.
+
+- [Microsoft Visual C++ Redistributable X86 (recomendado)](https://aka.ms/vs/17/release/vc_redist.x86.exe)
+- [Microsoft Visual C++ Redistributable X64 (opcional)](https://aka.ms/vs/17/release/vc_redist.x64.exe)
 
 ### Dicionários de Pronúncia e de Símbolos
 
@@ -50,7 +60,7 @@ A partir da versão 0.3, o extra inclui suporte inicial para os dispositivos de 
 
 Com as melhorias introduzidas na versão 0.4.2, esta funcionalidade foi totalmente reformulada e já não é experimental; É agora o método predefinido para a reprodução de áudio, substituindo o método anterior que utilizava os recursos fornecidos pela própria DLL do DeltaTalk, o qual foi completamente removido. Isto resultou numa maior estabilidade do sintetizador e permite também a utilização de dispositivos de áudio secundários, que passam agora a ser totalmente suportados.
 
-O modo de diminuição do volume (NVDA+Shift+D) também é totalmente suportado.
+No entanto, devido a limitações técnicas (especificamente relacionadas com o subprocesso de 32 bits), o modo de diminuição do volume (Shift+NVDA+D) não é, de momento, suportado.
 
 ### Modo Virtual Vision
 
@@ -64,11 +74,18 @@ O DeltaTalk inclui agora uma categoria no diálogo de configurações do NVDA, q
 
 Inicialmente, apenas está disponível um botão para ajustar as opções do novo "Modo Virtual Vision". No futuro, serão adicionadas mais opções que lhe permitirão ajustar o modo de leitura e o funcionamento do próprio sintetizador.
 
+### Versão 0.4.2
+
+A versão 0.4.2 foi inicialmente utilizada apenas durante o desenvolvimento interno do DeltaTalk. Foi nesta versão que Tyler Spivey levou a cabo uma reformulação profunda do controlador do sintetizador, resolvendo vários problemas de longa data relacionados com a reprodução de áudio, a gestão de recursos e a leitura contínua, além de lançar as bases para a futura migração para a versão de 64 bits do NVDA.
+Embora não tenha sido publicada na loja de extras do NVDA, esta versão está agora [disponível para transferência](https://github.com/wendrillaksenow/deltaTalkTTS/releases/download/0.4.2/deltaTalk-0.4.2.nvda-addon) como a última versão compatível com o NVDA 2025.3 e outras versões de 32 bits.
+
 ### Agradecimentos especiais
 
 Este projeto foi possível graças à grande generosidade do Sr. Denis Renato da Costa e o apoio da MicroPower Software, a quem dirigimos a nossa mais sincera gratidão. Foi graças à disponibilidade do SDK do DeltaTalk e das suas APIs de desenvolvimento que este projeto se tornou uma realidade.
 
 Gostaríamos também de dirigir um agradecimento muito especial a Tyler Spivey, cuja profunda reformulação do controlador do sintetizador permitiu resolver vários problemas de longa data relacionados com a reprodução de áudio, a gestão de recursos, a leitura contínua e a estabilidade geral do DeltaTalk.
+
+Da mesma forma, gostaríamos de expressar a nossa sincera gratidão ao nosso amigo Nuno Costa, de Portugal, cuja colaboração foi essencial durante a migração do extra para a nova versão de 64 bits do NVDA. Para além das várias melhorias introduzidas no código, foi responsável pela investigação e implementação da comunicação entre o NVDA e o subprocesso de 32 bits através do mecanismo "synthDriverHost32", permitindo assim a compatibilidade do DeltaTalk com a nova arquitetura do NVDA.
 
 Agradecemos igualmente aos nossos amigos que contribuíram durante a fase de testes beta fechados, apresentando sugestões, realizando testes e comunicando erros.
 
@@ -77,6 +94,15 @@ Também agradecemos a todos os utilizadores que experimentarem este extra e pedi
 Por último, mas não menos importante, deixamos também o nosso agradecimento ao Claude (Anthropic), ao ChatGPT (OpenAI) e ao Grok (xAI). Estas ferramentas de inteligência artificial desempenharam um papel importante em várias fases do desenvolvimento técnico e conceptual do projeto, prestando apoio à investigação, à implementação de soluções, à análise de código e à documentação.
 
 ### Histórico de alterações
+
+#### Versão 2026.02.11
+
+- A principal novidade desta versão é a compatibilidade com a nova versão de 64 bits do NVDA.
+
+    - Uma vez que o motor original (Dtalk32.dll) é de 32 bits e não pode ser recompilado, o controlador foi dividido. Agora, uma "ponte" (proxy) é executada no processo principal de 64 bits do NVDA e comunica com a lógica completa, que permanece num subprocesso de 32 bits.
+    - No subprocesso de 32 bits, praticamente todas as mensagens "log.debug" e "«log.error"» foram removidas (o ambiente do synthDriverHost32 é mais restrito do que o do NVDA completo). Na prática, isto torna mais difícil diagnosticar problemas que ocorrem especificamente nesse subprocesso, uma vez que são registados menos detalhes no log do NVDA. No entanto, trata-se de uma medida que adotámos temporariamente, enquanto procuramos formas seguras de as reintroduzir.
+
+- O atalho de teclado para o "Modo Virtual Vision" mudou de "NVDA+Shift+V" para "NVDA+Control+Shift+V" para evitar conflitos com o extra "Assistente de Visão Pro".
 
 #### Versão 0.4.2
 Esta versão centrou-se na correção de erros estruturais graves e na modernização da forma como o sintetizador processa o áudio.
